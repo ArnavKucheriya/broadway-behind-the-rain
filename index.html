@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10171f">
+  <meta name="description" content="An interactive 3D exhibit on how a Broadway-inspired stage makes, recovers and safely controls theatrical rain.">
+  <title>Behind the Rain | HSS 404</title>
+  <link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAjUlEQVR4nGNgwALsU4v/0wJjswurpQrmLjTBOB1Da4txOQTFAfSyHNkRg8MBA2E5iiNGHUBNBzTd+wDGA+IAUi0n2wG4LCJVnCwHUNPyUQeQ7ABqWz60HEALy4eOA2hl+agDiHIALS0nKRFSahFVHUAtyykKAWrhUQcMaMt48PQLBkXXjGGgO6cD2T0HAHCn6QvBq3p/AAAAAElFTkSuQmCC">
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <div><strong>Behind the Rain</strong><small>The hidden engineering of Broadway stage magic</small></div>
+    </div>
+    <div class="header-actions">
+      <span class="course">HSS 404 · Building Broadway</span>
+      <button id="tour">Class demo</button>
+      <button id="startFullscreen" class="primary">Fullscreen demo</button>
+    </div>
+  </header>
+
+  <nav class="view-nav" aria-label="Views">
+    <button class="view-tab active" data-view="stage" aria-pressed="true">Audience</button>
+    <button class="view-tab" data-view="engineering" aria-pressed="false">Engineering</button>
+    <button class="view-tab" data-view="blueprint" aria-pressed="false">Blueprint</button>
+    <button class="view-tab" data-view="safety" aria-pressed="false">Safety &amp; reset</button>
+    <button class="view-tab" data-view="about" aria-pressed="false">About</button>
+  </nav>
+
+  <main>
+    <section class="workspace" aria-labelledby="view-title">
+      <div class="view-heading">
+        <div><h1 id="view-title" aria-live="polite">A street in the rain</h1><p id="view-desc">A 1920s Hollywood-inspired stage with an overhead rain rig.</p></div>
+        <span id="status" class="status" role="status">READY</span>
+      </div>
+
+      <div id="viewport" class="viewport">
+        <canvas id="stage" aria-label="Interactive three-dimensional stage model" aria-describedby="cameraHint" tabindex="0"></canvas>
+        <div class="view-overlay"><span id="view-label">Audience perspective</span><span>Concept model · Not to scale</span></div>
+        <div id="tooltip" class="tooltip" hidden></div>
+        <div class="viewport-toolbar">
+          <span id="cameraHint">Drag to orbit · Shift-drag to pan · Scroll to zoom</span>
+          <div class="camera" role="group" aria-label="Camera controls">
+            <button id="front" title="Front camera">Front</button>
+            <button id="iso" title="Isometric camera">3D</button>
+            <button id="top" title="Top camera">Top</button>
+            <button id="zoomIn" aria-label="Zoom in">＋</button>
+            <button id="zoomOut" aria-label="Zoom out">−</button>
+            <button id="home" title="Fit camera to the model">Fit</button>
+          </div>
+        </div>
+        <div id="webgl-error" hidden>3D rendering is unavailable. Open Blueprint to explore the technical drawing.</div>
+      </div>
+
+      <section id="blueprint" class="blueprint" aria-label="Technical blueprint" hidden>
+        <div class="blue-head">
+          <div class="blue-options" role="group" aria-label="Drawing detail">
+            <button data-drawing="overview" aria-pressed="false">Full sheet</button>
+            <button data-drawing="plan" aria-pressed="false">Plan</button>
+            <button data-drawing="section" aria-pressed="false">Section</button>
+            <button data-drawing="loop" aria-pressed="true">Water loop</button>
+          </div>
+          <a class="button" id="blueprintFile" href="./assets/blueprint.svg" download="behind-the-rain-blueprint.svg">Download SVG</a>
+        </div>
+        <img id="drawing" src="./assets/blueprint.svg#loop" alt="Closed-loop water circulation and safety schematic">
+      </section>
+
+      <section id="about" class="about" tabindex="0" aria-label="Project background" hidden>
+        <h2>From illusion to engineering</h2>
+        <p><em>Behind the Rain</em> is an original conceptual design inspired by the theatrical rain in <em>Singin’ in the Rain</em>. The audience sees a wet street. The technical team coordinates circulation, drainage, safety monitoring and reset.</p>
+        <h3>Course connections</h3>
+        <p>Scenic design establishes the period and mood. Lighting makes droplets visible. Choreography depends on a predictable surface. Stage management coordinates cues and crew checks, while recycling reduces makeup-water demand.</p>
+        <h3>Design basis and limitations</h3>
+        <p>Dimensions, flow rates, capacities and thresholds are educational assumptions. The model uses a water balance to track reservoir and stage volumes. Droplets and flow traces illustrate the process. Actual installations require venue-specific structural, electrical, water hygiene, slip-resistance and rigging review by qualified professionals.</p>
+        <h3>References</h3>
+        <p>HSS 404 – Building Broadway, Final Project Instructions, Track 2 and rubric (course handout).</p>
+        <p><a href="https://ingenia.org.uk/articles/making-it-rain-on-stage/" target="_blank" rel="noopener">Ingenia · Making it rain on stage</a></p>
+        <p><a href="https://www.theatrecrafts.com/" target="_blank" rel="noopener">Theatrecrafts · Theatrical production terminology</a></p>
+      </section>
+    </section>
+
+    <aside aria-label="Stage operations">
+      <section class="panel controls" aria-labelledby="controls-title">
+        <div class="panel-heading">
+          <h2 id="controls-title">Stage controls</h2>
+          <label class="speed-label" for="speed">Sim speed</label>
+          <select id="speed">
+            <option value="0.5">0.5×</option><option value="1" selected>1×</option>
+            <option value="2">2×</option><option value="5">5×</option>
+          </select>
+        </div>
+        <div class="sliders">
+          <div><div class="control-row"><label for="intensity">Rain intensity</label><output id="intensityValue" for="intensity">65%</output></div><input type="range" id="intensity" min="0" max="100" value="65" step="5"></div>
+          <div><div class="control-row"><label for="drain">Drainage capacity</label><output id="drainValue" for="drain">100%</output></div><input type="range" id="drain" min="0" max="100" value="100" step="5"></div>
+        </div>
+        <div class="cue-actions">
+          <button id="start" class="primary">Rain GO</button>
+          <button id="stop">Rain STOP</button>
+          <button id="emergency" class="danger">Emergency stop</button>
+        </div>
+        <div class="switches">
+          <label><input id="blocked" type="checkbox"> Blocked drain</label>
+          <label><input id="exploded" type="checkbox"> Exploded assembly</label>
+          <label><input id="flowpaths" type="checkbox" checked> Show flow paths</label>
+          <label><input id="lighting" type="checkbox" checked> Theatrical lighting</label>
+        </div>
+        <div class="reset-actions">
+          <button id="ack">Inspect &amp; reset</button>
+          <button id="reset">Reset model</button>
+        </div>
+        <p id="notice" class="notice" role="status">Ready for a rain cue.</p>
+      </section>
+
+      <section class="panel details-panel" aria-label="Stage information">
+        <div class="side-tabs" role="tablist" aria-label="Stage information">
+          <button id="inspectorTab" role="tab" aria-controls="inspector" aria-selected="true">Component Inspector</button>
+          <button id="logTab" role="tab" aria-controls="logPanel" aria-selected="false" tabindex="-1">Cue Log</button>
+        </div>
+        <section id="inspector" class="side-content" role="tabpanel" aria-labelledby="inspectorTab">
+          <div id="inspectorDetails" class="inspector-details" role="region" aria-label="Component details" tabindex="0">
+            <div class="inspector-heading"><select id="componentSelect" aria-label="Select technical component"></select><span id="componentNo" class="metadata"></span></div>
+            <h3 id="componentName"></h3>
+            <p id="componentDesc"></p>
+            <div class="detail"><strong>Design &amp; safety</strong><p id="componentSafety"></p></div>
+          </div>
+          <div class="inspector-actions"><button id="focus" class="wide">Locate in engineering view</button></div>
+        </section>
+        <section id="logPanel" class="side-content" role="tabpanel" aria-labelledby="logTab" tabindex="0" hidden>
+          <ol id="log" class="log" aria-live="polite" aria-label="Cue history, newest first"></ol>
+        </section>
+      </section>
+    </aside>
+
+    <section class="metrics" aria-label="System telemetry">
+      <div class="metric supply"><small>Rain supply</small><strong id="mflow"><span>0</span> <em>L/min</em></strong><span class="metric-detail">400 L/min max</span></div>
+      <div class="metric recovery"><small>Return flow</small><strong id="mreturn"><span>0</span> <em>L/min</em></strong><span class="metric-detail" id="returnCapacity">480 L/min available</span></div>
+      <div class="metric"><small>Reservoir</small><strong id="mtank"><span>1,600</span> <em>L</em></strong><span class="metric-detail">2,000 L capacity</span><div class="bar"><i id="tankbar"></i></div></div>
+      <div id="waterMetric" class="metric"><small>Stage water</small><strong id="mwater"><span>0</span> <em>L</em></strong><span class="metric-detail">35 L interlock</span><div class="bar"><i id="waterbar"></i></div></div>
+    </section>
+  </main>
+
+  <section id="tourpanel" class="tour-panel" aria-label="Presentation navigation" hidden>
+    <div class="tour-position">
+      <span id="tourstep">Step 1 of 7</span>
+      <progress id="tourProgress" value="1" max="7" aria-label="Presentation progress"></progress>
+    </div>
+    <div class="tour-actions">
+      <button id="prevTour">Back</button>
+      <button id="nextTour" class="primary">Next</button>
+      <button id="pauseTour">Pause model</button>
+      <button id="restartTour" hidden>Restart</button>
+      <button id="endTour">Exit</button>
+    </div>
+  </section>
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

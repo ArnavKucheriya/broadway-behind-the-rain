@@ -1,0 +1,5 @@
+dist/
+node_modules/
+.DS_Store
+/docs/presenter-notes.html
+/docs/presenter-notes.pdf

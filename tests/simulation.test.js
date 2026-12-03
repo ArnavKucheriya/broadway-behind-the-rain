@@ -1,0 +1,12 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {createState,start,stop,tick,acknowledge,total,DESIGN} from '../src/simulation.js';
+const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,`${a} != ${b}`);
+test('ready state conserves initial water',()=>{let s=createState();tick(s,10);near(total(s),1600);near(s.water,0);assert.equal(s.phase,'ready');});
+test('normal circulation balances supply and recovery',()=>{let s=createState();assert.equal(start(s),true);tick(s,60);near(s.flow,260);near(s.returned,260);near(s.water,0);near(s.tank,1600);});
+test('blocked drain raises water and trips automatic interlock',()=>{let s=createState();start(s);s.blocked=true;tick(s,10);assert.equal(s.phase,'fault');assert.ok(s.water>=DESIGN.tripWater);assert.equal(s.flow,0);near(total(s),1600);assert.equal(start(s),false);});
+test('manual stop latches; reset requires cleared drain and residual water',()=>{let s=createState();start(s);s.blocked=true;tick(s,2);stop(s,true);assert.equal(acknowledge(s),false);s.blocked=false;assert.equal(acknowledge(s),false);tick(s,10);assert.equal(acknowledge(s),true);assert.equal(start(s),true);near(total(s),1600);});
+test('normal stop requires inspection before restart',()=>{let s=createState();start(s);tick(s,1);stop(s);assert.equal(start(s),false);assert.equal(acknowledge(s),true);assert.equal(start(s),true);});
+test('partial drainage accumulates at the expected rate',()=>{let s=createState();s.intensity=100;s.drain=50;start(s);tick(s,3);near(s.water,8);near(total(s),1600);});
+test('low reservoir inhibits start and trips while running',()=>{let s=createState();s.tank=100;assert.equal(start(s),false);s.tank=101;start(s);s.blocked=true;tick(s,1);assert.equal(s.reason,'Low reservoir interlock');});
+test('time-step invariance and bounded volumes',()=>{let a=createState(),b=createState();for(let s of [a,b]){s.intensity=100;s.drain=40;start(s);}tick(a,30);for(let i=0;i<300;i++)tick(b,.1);near(a.water,b.water);near(total(a),1600);assert.ok(a.water<=DESIGN.stageCapacity);});
+test('invalid time input does not corrupt state',()=>{let s=createState();tick(s,NaN);tick(s,-2);near(s.time,0);near(total(s),1600);});
+test('no start when blocked',()=>{let s=createState();s.blocked=true;assert.equal(start(s),false);});
